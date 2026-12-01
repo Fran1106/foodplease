@@ -1,0 +1,11 @@
+{% extends 'products/fragments/base.html' %}
+{% block main-content %}
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-xl-6">
+            <section class="card p-4">
+                <h1 class="h4 fw-bold mb-3">{% if request.resolver_match.url_name == 'products-create' %}Agregar producto{% else %}Editar producto{% endif %}</h1>
+                {% include 'products/fragments/forms.html' %}
+            </section>
+        </div>
+    </div>
+{% endblock %}

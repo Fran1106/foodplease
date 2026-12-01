@@ -1,0 +1,51 @@
+{% extends 'products/fragments/base.html' %}
+{% load humanize %}
+{% block main-content %}
+    {# Listado del CRUD. Usé la tabla de mi maqueta del panel del local en lugar de la del ejemplo #}
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <h1 class="h2 fw-bold mb-0">Productos del menú</h1>
+        <a class="btn btn-food" href="{% url 'products:products-create' %}"><i class="material-icons">add</i> Agregar producto</a>
+    </div>
+    <section class="card p-4">
+        {% if not products %}
+            <div class="alert alert-danger mb-0">Aún no hay productos registrados</div>
+        {% else %}
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead class="table-light">
+                    <tr>
+                        <th>Nombre</th>
+                        <th>Descripción</th>
+                        <th>Precio</th>
+                        <th>Estado</th>
+                        <th>Opciones</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {% for product in products %}
+                        <tr>
+                            <td class="fw-bold">{{ product.name }}</td>
+                            <td>{{ product.description | truncatechars:120 }}</td>
+                            <td class="price">${{ product.price | intcomma }}</td>
+                            {# El estado lleva color y texto, como definí en mi propuesta, para no depender solo del color #}
+                            <td>
+                                {% if product.available %}
+                                    <span class="badge text-bg-success">Disponible</span>
+                                {% else %}
+                                    <span class="badge text-bg-secondary">Agotado · oculto en el menú</span>
+                                {% endif %}
+                            </td>
+                            {# Acciones por producto, igual que en el ejemplo: editar, eliminar y ver detalle #}
+                            <td class="text-nowrap">
+                                <a class="btn btn-outline-dark btn-sm" href="{{ product.get_edit_url }}" title="Editar"><i class="material-icons">edit</i></a>
+                                <a class="btn btn-outline-danger btn-sm" href="{{ product.get_delete_url }}" title="Eliminar"><i class="material-icons">delete</i></a>
+                                <a class="btn btn-outline-success btn-sm" href="{{ product.get_detail_url }}" title="Ver detalle"><i class="material-icons">visibility</i></a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+    </section>
+{% endblock %}

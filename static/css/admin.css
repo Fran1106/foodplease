@@ -1,0 +1,21 @@
+/* Estilos del panel de administración (basados en la maqueta administrador.html) */
+:root { --red:#e63946; --blue:#1d3557; --cream:#fff8f0; --green:#2a9d8f; }
+body { background:#f4f6f9; color:var(--blue); font-family:"Nunito",Arial,sans-serif; }
+.brand { color:var(--red); font-size:1.4rem; font-weight:900; text-decoration:none; }
+.brand:hover { color:var(--red); }
+.topbar { background:#fff; border-bottom:1px solid #e7ebf0; }
+.sidebar { background:var(--blue); min-height:calc(100vh - 69px); }
+.sidebar a { color:#d9e3f1; display:block; font-weight:700; margin:.3rem 0; padding:.7rem .8rem; border-radius:8px; text-decoration:none; }
+.sidebar a:hover, .sidebar .active { background:rgba(255,255,255,.14); color:#fff; }
+.card { border:0; border-radius:14px; box-shadow:0 5px 18px rgba(29,53,87,.06); overflow:hidden; }
+.card-img-top { height:300px; object-fit:cover; }
+/* Ícono por defecto cuando el producto no tiene foto */
+.img-placeholder { align-items:center; background:var(--cream); color:var(--red); display:flex; justify-content:center; }
+.img-placeholder .material-icons { font-size:5rem; }
+.price { color:var(--red); font-weight:900; }
+.btn-food { background:var(--red); border-color:var(--red); color:#fff; font-weight:800; }
+.btn-food:hover { background:#c72c3a; border-color:#c72c3a; color:#fff; }
+.material-icons { font-size:1.15rem; vertical-align:middle; }
+.login-icon { color:var(--red); font-size:4rem; }
+.errorlist { color:var(--red); font-size:.875rem; list-style:none; margin-bottom:.25rem; padding-left:0; }
+@media (max-width:767px) { .sidebar { min-height:auto; } .sidebar a { display:inline-block; } }

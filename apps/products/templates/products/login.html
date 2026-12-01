@@ -1,0 +1,20 @@
+{% extends 'products/fragments/base.html' %}
+{% block main-content %}
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-4">
+            <div class="card p-4">
+                <div class="text-center mb-3">
+                    <i class="material-icons login-icon">restaurant_menu</i>
+                    <h1 class="h4 fw-bold mb-1">Ingresa a FoodPlease</h1>
+                    <p class="small text-secondary mb-0">Administración del local</p>
+                </div>
+
+                {% if message %}
+                    <div class="alert alert-danger">{{ message }}</div>
+                {% endif %}
+
+                {% include 'products/fragments/forms.html' %}
+            </div>
+        </div>
+    </div>
+{% endblock %}

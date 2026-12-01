@@ -1,0 +1,45 @@
+{% load widget_tweaks %}
+{% comment %}
+    Formulario reutilizable del ejemplo (login, crear y editar). Lo pasé de Materialize a
+    Bootstrap 5 para mantener el diseño de mi maqueta. Con widget_tweaks agrego la clase
+    de Bootstrap según el tipo de campo, sin tener que escribir cada input a mano.
+{% endcomment %}
+<form enctype="multipart/form-data" method="post">
+    {% csrf_token %}
+    {% for field in form %}
+        <div class="mb-3">
+            {% if field|widget_type == 'checkboxinput' %}
+                {# El campo "Disponible" se muestra como interruptor (switch) de Bootstrap #}
+                {% if field.errors %}
+                    {{ field.errors }}
+                {% endif %}
+                <div class="form-check form-switch">
+                    {% render_field field class+="form-check-input" role="switch" %}
+                    <label class="form-check-label fw-bold" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                </div>
+            {% else %}
+                <label class="form-label fw-bold" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {% if field.errors %}
+                    {{ field.errors }}
+                {% endif %}
+                {% comment %}
+                     De esta manera podemos hacer formularios reutilizables con widget_tweaks,
+                     tambien podemos añadir librerias a nuestro gusto
+                {% endcomment %}
+                {% if field|widget_type == 'select' %}
+                    {% render_field field class+="form-select" %}
+                {% else %}
+                    {% render_field field class+="form-control" %}
+                {% endif %}
+            {% endif %}
+        </div>
+    {% endfor %}
+
+    <div class="text-end">
+        {# Cambio con respecto al ejemplo: el botón decía "Entrar" también al crear o editar #}
+        <button class="btn btn-food" type="submit" name="action">
+            {% if request.resolver_match.url_name == 'log-in' %}Entrar{% else %}Guardar{% endif %}
+            <i class="material-icons">send</i>
+        </button>
+    </div>
+</form>

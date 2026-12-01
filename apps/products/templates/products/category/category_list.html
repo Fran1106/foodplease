@@ -1,0 +1,32 @@
+{% extends 'products/fragments/base.html' %}
+{% block main-content %}
+    <h1 class="h2 fw-bold mb-4">Categorías</h1>
+    <section class="card p-4">
+        {% if not categories %}
+            <div class="alert alert-danger mb-0">Aún no hay categorías registradas</div>
+        {% else %}
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead class="table-light">
+                    <tr>
+                        <th>Nombre</th>
+                        <th>Orden en el menú</th>
+                        <th>Creación</th>
+                        <th>Última actualización</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {% for category_item in categories %}
+                        <tr>
+                            <td class="fw-bold">{{ category_item.name }}</td>
+                            <td>{{ category_item.menu_order }}</td>
+                            <td>{{ category_item.created | timesince }}</td>
+                            <td>{{ category_item.updated | timesince }}</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+    </section>
+{% endblock %}

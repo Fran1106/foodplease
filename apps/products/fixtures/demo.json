@@ -1,0 +1,248 @@
+[
+{
+  "model": "products.categories",
+  "pk": 1,
+  "fields": {
+    "name": "Pastas",
+    "created": "2026-11-11T00:09:15.351Z",
+    "updated": "2026-11-11T00:09:15.351Z",
+    "menu_order": 1
+  }
+},
+{
+  "model": "products.categories",
+  "pk": 2,
+  "fields": {
+    "name": "Comida chilena",
+    "created": "2026-11-11T00:09:32.000Z",
+    "updated": "2026-11-11T00:09:32.000Z",
+    "menu_order": 2
+  }
+},
+{
+  "model": "products.categories",
+  "pk": 3,
+  "fields": {
+    "name": "Ensaladas",
+    "created": "2026-11-11T01:53:21.210Z",
+    "updated": "2026-11-11T01:53:21.210Z",
+    "menu_order": 3
+  }
+},
+{
+  "model": "products.categories",
+  "pk": 4,
+  "fields": {
+    "name": "Postres",
+    "created": "2026-11-11T01:53:21.231Z",
+    "updated": "2026-11-11T01:53:21.231Z",
+    "menu_order": 4
+  }
+},
+{
+  "model": "products.categories",
+  "pk": 5,
+  "fields": {
+    "name": "Bebidas",
+    "created": "2026-11-11T01:53:21.234Z",
+    "updated": "2026-11-11T01:53:21.234Z",
+    "menu_order": 5
+  }
+},
+{
+  "model": "products.products",
+  "pk": 1,
+  "fields": {
+    "name": "Pasta con Salsa Boloñesa",
+    "created": "2026-11-11T00:10:49.038Z",
+    "updated": "2026-11-11T01:51:18.484Z",
+    "description": "Pasta de la casa con una exquisita salsa con una receta del chef",
+    "image": "products/pasta_boloñesa.jpeg",
+    "price": 8500,
+    "category": 1,
+    "available": true
+  }
+},
+{
+  "model": "products.products",
+  "pk": 2,
+  "fields": {
+    "name": "Pastel de choclo",
+    "created": "2026-11-11T01:02:20.687Z",
+    "updated": "2026-11-11T01:02:20.687Z",
+    "description": "Pastel de choclo de la temporada",
+    "image": "products/pastel_de_choclo.jpeg",
+    "price": 6500,
+    "category": 2,
+    "available": true
+  }
+},
+{
+  "model": "products.products",
+  "pk": 3,
+  "fields": {
+    "name": "Lasaña de verduras",
+    "created": "2026-11-11T01:53:21.237Z",
+    "updated": "2026-11-11T01:53:21.237Z",
+    "description": "Capas de pasta con verduras salteadas, salsa blanca y queso gratinado.",
+    "image": "",
+    "price": 8990,
+    "category": 1,
+    "available": true
+  }
+},
+{
+  "model": "products.products",
+  "pk": 4,
+  "fields": {
+    "name": "Ñoquis al pesto",
+    "created": "2026-11-11T01:53:21.240Z",
+    "updated": "2026-11-11T01:53:21.240Z",
+    "description": "Ñoquis de papa caseros con salsa pesto de albahaca y queso parmesano.",
+    "image": "",
+    "price": 7990,
+    "category": 1,
+    "available": true
+  }
+},
+{
+  "model": "products.products",
+  "pk": 5,
+  "fields": {
+    "name": "Cazuela de vacuno",
+    "created": "2026-11-11T01:53:21.243Z",
+    "updated": "2026-11-11T01:53:21.243Z",
+    "description": "Caldo con osobuco, papa, zapallo, choclo y arroz.",
+    "image": "",
+    "price": 7490,
+    "category": 2,
+    "available": true
+  }
+},
+{
+  "model": "products.products",
+  "pk": 6,
+  "fields": {
+    "name": "Empanada de pino",
+    "created": "2026-11-11T01:53:21.245Z",
+    "updated": "2026-11-11T01:53:21.245Z",
+    "description": "Empanada horneada de carne, cebolla, huevo y aceituna.",
+    "image": "",
+    "price": 2990,
+    "category": 2,
+    "available": true
+  }
+},
+{
+  "model": "products.products",
+  "pk": 7,
+  "fields": {
+    "name": "Porotos granados",
+    "created": "2026-11-11T01:53:21.248Z",
+    "updated": "2026-11-11T01:53:21.248Z",
+    "description": "Porotos frescos con zapallo, choclo y albahaca.",
+    "image": "",
+    "price": 6990,
+    "category": 2,
+    "available": false
+  }
+},
+{
+  "model": "products.products",
+  "pk": 8,
+  "fields": {
+    "name": "Ensalada chilena",
+    "created": "2026-11-11T01:53:21.252Z",
+    "updated": "2026-11-11T01:53:21.252Z",
+    "description": "Tomate, cebolla en pluma y cilantro.",
+    "image": "",
+    "price": 3490,
+    "category": 3,
+    "available": true
+  }
+},
+{
+  "model": "products.products",
+  "pk": 9,
+  "fields": {
+    "name": "Ensalada César",
+    "created": "2026-11-11T01:53:21.255Z",
+    "updated": "2026-11-11T01:53:21.255Z",
+    "description": "Lechuga, pollo grillado, crutones y queso parmesano.",
+    "image": "",
+    "price": 6490,
+    "category": 3,
+    "available": true
+  }
+},
+{
+  "model": "products.products",
+  "pk": 10,
+  "fields": {
+    "name": "Leche asada",
+    "created": "2026-11-11T01:53:21.258Z",
+    "updated": "2026-11-11T01:53:21.258Z",
+    "description": "Postre casero de leche y huevo con caramelo.",
+    "image": "",
+    "price": 2990,
+    "category": 4,
+    "available": true
+  }
+},
+{
+  "model": "products.products",
+  "pk": 11,
+  "fields": {
+    "name": "Mote con huesillo",
+    "created": "2026-11-11T01:53:21.261Z",
+    "updated": "2026-11-11T01:53:21.261Z",
+    "description": "Mote de trigo con huesillos en jugo dulce, bien helado.",
+    "image": "",
+    "price": 2490,
+    "category": 4,
+    "available": true
+  }
+},
+{
+  "model": "products.products",
+  "pk": 12,
+  "fields": {
+    "name": "Bebida en lata 350 ml",
+    "created": "2026-11-11T01:53:21.264Z",
+    "updated": "2026-11-11T01:53:21.264Z",
+    "description": "Variedad de sabores.",
+    "image": "",
+    "price": 1490,
+    "category": 5,
+    "available": true
+  }
+},
+{
+  "model": "products.products",
+  "pk": 13,
+  "fields": {
+    "name": "Jugo natural",
+    "created": "2026-11-11T01:53:21.268Z",
+    "updated": "2026-11-11T01:53:21.268Z",
+    "description": "Jugo de fruta de la estación.",
+    "image": "",
+    "price": 2490,
+    "category": 5,
+    "available": true
+  }
+},
+{
+  "model": "products.products",
+  "pk": 14,
+  "fields": {
+    "name": "Agua mineral 500 ml",
+    "created": "2026-11-11T01:53:21.271Z",
+    "updated": "2026-11-11T01:53:21.271Z",
+    "description": "Con o sin gas.",
+    "image": "",
+    "price": 1290,
+    "category": 5,
+    "available": true
+  }
+}
+]

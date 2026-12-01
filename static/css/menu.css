@@ -1,0 +1,50 @@
+/* Estilos del menú público (basados en la maqueta index.html) */
+:root {
+  --fp-primary: #e63946;
+  --fp-accent: #f77f00;
+  --fp-success: #2a9d8f;
+  --fp-background: #fff8f0;
+  --fp-dark: #1d3557;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  background: var(--fp-background);
+  color: var(--fp-dark);
+  font-family: "Nunito", Arial, sans-serif;
+}
+
+.navbar { background: #fff !important; }
+.navbar-brand { color: var(--fp-primary) !important; font-size: 1.55rem; font-weight: 900; }
+.nav-link { color: var(--fp-dark) !important; font-weight: 700; }
+.nav-link:hover { color: var(--fp-primary) !important; }
+.btn-food { background: var(--fp-primary); border-color: var(--fp-primary); color: #fff; font-weight: 800; }
+.btn-food:hover { background: #c72c3a; border-color: #c72c3a; color: #fff; }
+
+.hero {
+  min-height: 470px;
+  background: linear-gradient(100deg, rgba(29, 53, 87, .93), rgba(29, 53, 87, .68)),
+    url("https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=1500&q=85") center/cover;
+  color: #fff;
+}
+
+.hero h1 { font-size: clamp(2.3rem, 5vw, 4.3rem); font-weight: 900; line-height: 1.05; }
+.hero p { max-width: 570px; font-size: 1.1rem; }
+.hero .form-control { border: 0; min-height: 52px; }
+
+.tag { background: #fff1e5; color: #b95600; display: inline-block; font-size: .85rem; font-weight: 800; padding: .4rem .8rem; border-radius: 99px; }
+.section-title { font-size: 2rem; font-weight: 900; }
+.category-title { font-weight: 900; scroll-margin-top: 100px; }
+.food-card { border: 0; border-radius: 18px; overflow: hidden; box-shadow: 0 8px 24px rgba(29, 53, 87, .09); height: 100%; }
+.food-card img { height: 175px; object-fit: cover; }
+/* Ícono por defecto cuando el plato no tiene foto */
+.img-placeholder { align-items: center; background: #fff1e5; color: var(--fp-primary); display: flex; height: 175px; justify-content: center; }
+.img-placeholder .material-icons { font-size: 4rem; }
+.food-card .card-title { font-weight: 900; }
+.price { color: var(--fp-primary); font-size: 1.08rem; font-weight: 900; }
+.category { background: #fff; border: 1px solid #f0e3d5; border-radius: 14px; color: var(--fp-dark); font-weight: 800; min-width: 115px; padding: .8rem .5rem; text-align: center; text-decoration: none; }
+.category:hover { background: var(--fp-primary); border-color: var(--fp-primary); color: #fff; }
+
+footer { background: var(--fp-dark); color: #d9e1ec; }
+footer .brand { color: #fff; font-size: 1.25rem; font-weight: 900; }

@@ -1,0 +1,38 @@
+{% extends 'products/fragments/base.html' %}
+{% load humanize %}
+{% block main-content %}
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-xl-6">
+            <article class="card">
+                {# Si el producto no tiene foto, muestro un ícono por defecto para que la tarjeta no quede vacía #}
+                {% if product.image %}
+                    <img src="{{ product.image.url }}" class="card-img-top" alt="{{ product.name }}">
+                {% else %}
+                    <div class="card-img-top img-placeholder"><i class="material-icons">restaurant</i></div>
+                {% endif %}
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        {# Cambio con respecto al ejemplo: mostraba "Título de la Tarjeta" fijo en vez del nombre #}
+                        <h1 class="card-title h4 fw-bold mb-0">{{ product.name }}</h1>
+                        <span class="price fs-5">${{ product.price | intcomma }}</span>
+                    </div>
+                    <p class="mb-1"><b>Estado:</b>
+                        {% if product.available %}
+                            <span class="badge text-bg-success">Disponible</span>
+                        {% else %}
+                            <span class="badge text-bg-secondary">Agotado · oculto en el menú</span>
+                        {% endif %}
+                    </p>
+                    <p class="mb-1"><b>Categoría:</b> {{ product.category }}</p>
+                    <p class="mb-1"><b>Descripción:</b> {{ product.description }}</p>
+                    <p class="mb-1"><b>Creado:</b> {{ product.created }}</p>
+                    <p class="mb-0"><b>Última actualización:</b> {{ product.updated }}</p>
+                </div>
+                <div class="card-body pt-0">
+                    <a class="btn btn-food btn-sm" href="{{ product.get_edit_url }}">Editar</a>
+                    <a class="btn btn-outline-danger btn-sm" href="{{ product.get_delete_url }}">Eliminar</a>
+                </div>
+            </article>
+        </div>
+    </div>
+{% endblock %}

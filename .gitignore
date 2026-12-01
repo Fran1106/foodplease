@@ -1,0 +1,21 @@
+# Entorno virtual de Python (cada persona crea el suyo con requirements.txt)
+.venv/
+venv/
+
+# Archivos compilados de Python
+__pycache__/
+*.py[cod]
+
+# Base de datos local: tiene los usuarios y sus contraseñas (hash).
+# Los datos de ejemplo están en apps/products/fixtures/demo.json
+db.sqlite3
+
+# Variables de entorno y secretos
+.env
+.env.*
+
+# Archivos del editor y del sistema
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store

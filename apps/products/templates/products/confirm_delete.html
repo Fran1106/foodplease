@@ -1,0 +1,23 @@
+{% extends 'products/fragments/base.html' %}
+{% load humanize %}
+{% comment %}
+    Mejora de la Semana 9: página de confirmación antes de eliminar un producto.
+    El borrado se envía por POST (con csrf_token), así un enlace abierto por error
+    ya no elimina nada.
+{% endcomment %}
+{% block main-content %}
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-xl-6">
+            <section class="card p-4">
+                <h1 class="h4 fw-bold mb-3">Eliminar producto</h1>
+                <p class="mb-1">¿Seguro que quieres eliminar <b>{{ product.name }}</b> (${{ product.price | intcomma }})?</p>
+                <p class="text-secondary small mb-4">Esta acción no se puede deshacer. Si solo está agotado, puedes marcarlo como no disponible al editarlo.</p>
+                <form method="post" class="d-flex justify-content-end gap-2">
+                    {% csrf_token %}
+                    <a class="btn btn-outline-dark" href="{{ product.get_detail_url }}">Cancelar</a>
+                    <button class="btn btn-danger" type="submit"><i class="material-icons">delete</i> Sí, eliminar</button>
+                </form>
+            </section>
+        </div>
+    </div>
+{% endblock %}

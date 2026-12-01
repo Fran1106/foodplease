@@ -106,8 +106,13 @@ def product_update(request, **kwargs):
 def product_delete(request, **kwargs):
     # Al igual que en editar, si el producto no existe se muestra un error 404.
     product = get_object_or_404(Products, pk=kwargs.get('pk'))
-    product.delete()
-    return redirect('products:home')
+    # Mejora de la Semana 9: antes el producto se borraba con solo abrir el enlace (GET) y
+    # sin confirmar, lo que permitía borrados accidentales. Ahora el enlace muestra una
+    # página de confirmación y el borrado solo ocurre al enviar su formulario (POST).
+    if request.method == 'POST':
+        product.delete()
+        return redirect('products:home')
+    return render(request, 'products/confirm_delete.html', {'product': product})
 
 
 @login_required

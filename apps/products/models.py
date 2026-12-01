@@ -39,7 +39,10 @@ class Products(BaseName):
     # producto en mi propuesta. Usé IntegerField porque los pesos chilenos no llevan
     # decimales.
     price = models.IntegerField(verbose_name='Precio $')
-    category = models.ForeignKey(Categories, on_delete=models.CASCADE, verbose_name='Categoría')
+    # Mejora de la Semana 9: cambié CASCADE (heredado del ejemplo) por PROTECT. Con CASCADE,
+    # borrar una categoría borraba también todos sus productos; con PROTECT, Django impide
+    # borrar una categoría mientras tenga productos asociados.
+    category = models.ForeignKey(Categories, on_delete=models.PROTECT, verbose_name='Categoría')
     # Con este campo el local indica si el producto está disponible o agotado.
     # Corresponde a la mejora de mi propuesta de la Semana 3: los productos agotados no
     # aparecen en el menú público, para que el cliente no pida algo que no se puede preparar.

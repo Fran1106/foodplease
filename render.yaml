@@ -7,6 +7,7 @@ services:
     name: foodplease-api
     runtime: python
     plan: free
+    region: ohio                   # misma región que la base de datos en Neon (AWS us-east-2)
     buildCommand: ./build.sh
     startCommand: gunicorn crud.wsgi --log-file -
     healthCheckPath: /api/categorias/
@@ -27,7 +28,7 @@ services:
   # App móvil (Ionic React) publicada como aplicación web progresiva
   - type: web
     name: foodplease-app
-    runtime: static
+    runtime: static                # se sirve desde la CDN de Render (no lleva región)
     rootDir: app-movil
     buildCommand: npm ci && npm run build
     staticPublishPath: dist

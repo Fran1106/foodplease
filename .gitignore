@@ -19,3 +19,6 @@ db.sqlite3
 .idea/
 Thumbs.db
 .DS_Store
+
+# Estáticos que junta collectstatic para producción
+staticfiles/

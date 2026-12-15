@@ -1,0 +1,11 @@
+{
+  "name": "FoodPlease",
+  "short_name": "FoodPlease",
+  "description": "Pide en La Modena desde tu teléfono",
+  "lang": "es-CL",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#fff8f0",
+  "theme_color": "#e63946",
+  "icons": [{ "src": "/favicon.png", "sizes": "any", "type": "image/png" }]
+}

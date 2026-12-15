@@ -4,6 +4,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth import authenticate, login, logout
 from .models import Products, Categories
 from .forms import ProductsForm, LoginForm
+from .decorators import staff_required
 
 
 # Create your views here.
@@ -25,7 +26,10 @@ def log_in(request):
         user = authenticate(**form.cleaned_data)
         if user is not None:
             # Verificar si el usuario esta activo
-            if user.is_active:
+            # Semana 11: los clientes de la app no pueden entrar al panel del local
+            if user.is_active and not user.is_staff:
+                context['message'] = 'Esta cuenta es de cliente: usa la app de FoodPlease'
+            elif user.is_active:
                 # Adjuntar usuario autenticado a la sesión actual
                 login(request, user)
                 # Redireccionar a una vista utilizando el nombre de la url
@@ -44,13 +48,13 @@ def log_out(request):
     return redirect('products:log-in')
 
 
-@login_required
+@staff_required
 def product_list(request):
     products = Products.objects.all()
     return render(request, 'products/index.html', {'products': products})
 
 
-@login_required
+@staff_required
 def product_detail(request, pk):
     try:
         # recuperamos el objeto mediante la
@@ -65,7 +69,7 @@ def product_detail(request, pk):
     return render(request, 'products/detail.html', {'product': p})
 
 
-@login_required
+@staff_required
 def product_create(request, **kwargs):
     # Intanciamos la clase form
     # si el diccionario request.POST no esta vacio
@@ -84,7 +88,7 @@ def product_create(request, **kwargs):
     return render(request, 'products/form.html', {'form': form})
 
 
-@login_required
+@staff_required
 def product_update(request, **kwargs):
     # Cambio con respecto al ejemplo: usé get_object_or_404 en lugar de .get(), así si el
     # producto no existe se muestra un error 404 y no un error 500 del servidor.
@@ -102,7 +106,7 @@ def product_update(request, **kwargs):
     return render(request, 'products/form.html', {'form': form})
 
 
-@login_required
+@staff_required
 def product_delete(request, **kwargs):
     # Al igual que en editar, si el producto no existe se muestra un error 404.
     product = get_object_or_404(Products, pk=kwargs.get('pk'))
@@ -115,7 +119,7 @@ def product_delete(request, **kwargs):
     return render(request, 'products/confirm_delete.html', {'product': product})
 
 
-@login_required
+@staff_required
 def category_list(request):
     categories = Categories.objects.all()
     return render(request, 'products/category/category_list.html', {'categories': categories})

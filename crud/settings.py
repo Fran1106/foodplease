@@ -12,6 +12,7 @@ https://docs.djangoproject.com/en/1.11/ref/settings/
 
 import os
 
+import dj_database_url
 from django.core.management.utils import get_random_secret_key
 
 # Build paths inside the project like this: os.path.join(BASE_DIR, ...)
@@ -31,6 +32,12 @@ SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY') or get_random_secret_key()
 DEBUG = os.environ.get('DJANGO_DEBUG', 'True').lower() in ('true', '1', 'yes')
 
 ALLOWED_HOSTS = [h.strip() for h in os.environ.get('DJANGO_ALLOWED_HOSTS', '').split(',') if h.strip()]
+# Cambio de la Semana 11: en local se permiten siempre localhost y 127.0.0.1, y en Heroku
+# se agrega el dominio de la app con DJANGO_ALLOWED_HOSTS (tutorial de despliegue, Vargas 2022).
+ALLOWED_HOSTS += ['localhost', '127.0.0.1']
+# Render informa el dominio público del servicio en RENDER_EXTERNAL_HOSTNAME.
+if os.environ.get('RENDER_EXTERNAL_HOSTNAME'):
+    ALLOWED_HOSTS.append(os.environ['RENDER_EXTERNAL_HOSTNAME'])
 
 # Application definition
 
@@ -40,16 +47,31 @@ INSTALLED_APPS = [
     'django.contrib.contenttypes',
     'django.contrib.sessions',
     'django.contrib.messages',
+    # Semana 11: whitenoise sirve los archivos estáticos también con runserver,
+    # igual que en producción (tutorial de despliegue en Heroku).
+    'whitenoise.runserver_nostatic',
     'django.contrib.staticfiles',
     'django.contrib.humanize',
     'widget_tweaks',
+    # Semana 11: API REST para la app móvil (Django REST Framework) y CORS para que
+    # la app empaquetada con Capacitor pueda llamar a la API desde otro origen.
+    'rest_framework',
+    'rest_framework.authtoken',
+    'corsheaders',
     # registar nuestra aplicacion
-    'apps.products'
+    'apps.products',
+    # Semana 11: pedidos (modelos Pedido y DetallePedido) y API para la app móvil
+    'apps.orders',
+    'apps.api',
 ]
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    # whitenoise va justo después de SecurityMiddleware, como indica el tutorial
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
+    # CORS debe ir antes de CommonMiddleware
+    'corsheaders.middleware.CorsMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
@@ -81,11 +103,13 @@ WSGI_APPLICATION = 'crud.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/1.11/ref/settings/#databases
 
+# Semana 11: si existe la variable DATABASE_URL (la crea Heroku al agregar Postgres) se
+# usa esa base de datos; si no, se sigue usando SQLite en local.
 DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': os.path.join(BASE_DIR, 'db.sqlite3'),
-    }
+    'default': dj_database_url.config(
+        default='sqlite:///' + os.path.join(BASE_DIR, 'db.sqlite3'),
+        conn_max_age=500,
+    )
 }
 
 # Password validation
@@ -125,6 +149,8 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/1.11/howto/static-files/
 
 STATIC_URL = '/static/'
+# Semana 11: carpeta donde collectstatic junta los estáticos para producción.
+STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
 
 # añadir otra dirección donde django buscara archivos estáticos
 # En esta carpeta (static/css) dejé las hojas de estilo, separadas de los templates.
@@ -141,5 +167,40 @@ MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 
 # Si alguien intenta entrar al panel sin haber iniciado sesión, Django lo redirige al login.
 LOGIN_URL = '/login/'
+
+# Semana 11: whitenoise sirve los estáticos comprimidos (gzip y brotli). No se usa la
+# variante con manifest porque obliga a correr collectstatic antes de cualquier prueba.
+STORAGES = {
+    'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
+    'staticfiles': {'BACKEND': 'whitenoise.storage.CompressedStaticFilesStorage'},
+}
+
+# Semana 11: la API se autentica con token (la app móvil no maneja cookies de sesión).
+# Por defecto la API exige sesión; el menú y el registro lo liberan en cada vista.
+REST_FRAMEWORK = {
+    'DEFAULT_AUTHENTICATION_CLASSES': ['rest_framework.authentication.TokenAuthentication'],
+    'DEFAULT_PERMISSION_CLASSES': ['rest_framework.permissions.IsAuthenticated'],
+}
+
+# Orígenes que pueden llamar a la API: el servidor de desarrollo de Ionic y la app
+# empaquetada con Capacitor (Android e iOS). Se pueden agregar otros con la variable
+# CORS_ALLOWED_ORIGINS, separados por coma.
+CORS_ALLOWED_ORIGINS = [
+    'http://localhost:8100',
+    'http://localhost:5173',
+    'https://localhost',
+    'http://localhost',
+    'capacitor://localhost',
+] + [o.strip() for o in os.environ.get('CORS_ALLOWED_ORIGINS', '').split(',') if o.strip()]
+CORS_URLS_REGEX = r'^/api/.*$'
+
+# Semana 11: en producción (DEBUG desactivado) Heroku entrega la app por HTTPS. Estas
+# opciones hacen que Django reconozca el HTTPS del proxy de Heroku y que las cookies de
+# sesión y CSRF viajen solo cifradas.
+if not DEBUG:
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+    SECURE_SSL_REDIRECT = os.environ.get('DJANGO_SSL_REDIRECT', 'True').lower() in ('true', '1', 'yes')
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'

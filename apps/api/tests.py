@@ -1,0 +1,118 @@
+from django.contrib.auth import get_user_model
+from django.test import TestCase
+from rest_framework.authtoken.models import Token
+from rest_framework.test import APIClient
+
+from apps.orders.models import Order
+from apps.products.models import Categories, Products
+
+User = get_user_model()
+
+
+# Semana 11: pruebas de la API de la app móvil. Se ejecutan con
+#   python manage.py test
+# sobre una base de datos temporal (no tocan db.sqlite3).
+class ApiTestBase(TestCase):
+    def setUp(self):
+        self.pastas = Categories.objects.create(name='Pastas', menu_order=1)
+        self.postres = Categories.objects.create(name='Postres', menu_order=2)
+        self.vacia = Categories.objects.create(name='Sin stock', menu_order=3)
+        self.lasana = Products.objects.create(name='Lasaña', description='x', price=8500,
+                                              category=self.pastas)
+        self.flan = Products.objects.create(name='Flan', description='x', price=2500,
+                                            category=self.postres)
+        self.agotado = Products.objects.create(name='Agotado', description='x', price=1000,
+                                               category=self.vacia, available=False)
+        self.client = APIClient()
+
+    def login_as(self, username):
+        user = User.objects.create_user(username=username, password='ClaveSegura.2026')
+        token = Token.objects.create(user=user)
+        self.client.credentials(HTTP_AUTHORIZATION='Token ' + token.key)
+        return user
+
+
+class MenuApiTests(ApiTestBase):
+    def test_productos_sin_sesion_solo_disponibles(self):
+        r = self.client.get('/api/productos/')
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual([p['name'] for p in r.json()], ['Lasaña', 'Flan'])
+
+    def test_filtro_por_categoria(self):
+        r = self.client.get(f'/api/productos/?categoria={self.postres.pk}')
+        self.assertEqual([p['name'] for p in r.json()], ['Flan'])
+
+    def test_detalle_de_producto_agotado_no_existe(self):
+        self.assertEqual(self.client.get(f'/api/productos/{self.lasana.pk}/').status_code, 200)
+        self.assertEqual(self.client.get(f'/api/productos/{self.agotado.pk}/').status_code, 404)
+
+    def test_categorias_sin_productos_disponibles_no_aparecen(self):
+        r = self.client.get('/api/categorias/')
+        self.assertEqual([c['name'] for c in r.json()], ['Pastas', 'Postres'])
+
+
+class CuentaApiTests(ApiTestBase):
+    def test_registro_devuelve_token_y_crea_cliente(self):
+        r = self.client.post('/api/usuarios/', {'username': 'cliente1', 'email': 'c@ejemplo.cl',
+                                                'password': 'ClaveSegura.2026'})
+        self.assertEqual(r.status_code, 201)
+        self.assertIn('token', r.json())
+        self.assertFalse(User.objects.get(username='cliente1').is_staff)
+
+    def test_registro_rechaza_clave_debil(self):
+        r = self.client.post('/api/usuarios/', {'username': 'cliente2', 'password': '1234'})
+        self.assertEqual(r.status_code, 400)
+
+    def test_login_entrega_token(self):
+        User.objects.create_user(username='cliente3', password='ClaveSegura.2026')
+        r = self.client.post('/api/auth/token/', {'username': 'cliente3', 'password': 'ClaveSegura.2026'})
+        self.assertEqual(r.status_code, 200)
+        self.assertIn('token', r.json())
+
+
+class PedidosApiTests(ApiTestBase):
+    def test_pedido_exige_sesion(self):
+        r = self.client.post('/api/pedidos/', {}, format='json')
+        self.assertEqual(r.status_code, 401)
+
+    def test_crear_pedido_calcula_total_con_precios_del_servidor(self):
+        self.login_as('cliente')
+        r = self.client.post('/api/pedidos/', {
+            'address': 'Av. Siempre Viva 123',
+            # La app no puede fijar el precio: se ignora cualquier precio que envíe.
+            'items': [{'product': self.lasana.pk, 'quantity': 2, 'unit_price': 1},
+                      {'product': self.flan.pk, 'quantity': 1}],
+        }, format='json')
+        self.assertEqual(r.status_code, 201)
+        body = r.json()
+        self.assertEqual(body['total'], 2 * 8500 + 2500)
+        self.assertEqual(body['status'], 'pagado')
+        self.assertEqual(len(body['items']), 2)
+
+    def test_no_se_puede_pedir_un_producto_agotado(self):
+        self.login_as('cliente')
+        r = self.client.post('/api/pedidos/', {
+            'address': 'Calle 1', 'items': [{'product': self.agotado.pk, 'quantity': 1}],
+        }, format='json')
+        self.assertEqual(r.status_code, 400)
+        self.assertEqual(Order.objects.count(), 0)
+
+    def test_pedido_vacio_o_cantidad_invalida(self):
+        self.login_as('cliente')
+        vacio = self.client.post('/api/pedidos/', {'address': 'Calle 1', 'items': []}, format='json')
+        cero = self.client.post('/api/pedidos/', {
+            'address': 'Calle 1', 'items': [{'product': self.flan.pk, 'quantity': 0}],
+        }, format='json')
+        self.assertEqual(vacio.status_code, 400)
+        self.assertEqual(cero.status_code, 400)
+
+    def test_cada_cliente_ve_solo_sus_pedidos(self):
+        otro = User.objects.create_user(username='otro', password='ClaveSegura.2026')
+        ajeno = Order.objects.create(customer=otro, address='Otra calle', total=0)
+        self.login_as('cliente')
+        self.client.post('/api/pedidos/', {
+            'address': 'Calle 1', 'items': [{'product': self.flan.pk, 'quantity': 1}],
+        }, format='json')
+        r = self.client.get('/api/pedidos/')
+        self.assertEqual(len(r.json()), 1)
+        self.assertEqual(self.client.get(f'/api/pedidos/{ajeno.pk}/').status_code, 404)

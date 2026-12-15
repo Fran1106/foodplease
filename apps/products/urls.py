@@ -1,8 +1,6 @@
 
 from django.urls import re_path, include
 from apps.products import views
-from django.conf import settings
-from django.conf.urls.static import static
 
 app_name = 'products'
 
@@ -24,4 +22,5 @@ urlpatterns = [
     re_path(r'^log-out/$', views.log_out, name='log-out'),
     re_path(r'^categorias/$', views.category_list, name='category-list'),
     re_path(r'^productos/', include(products_patterns))
-] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+]
+# Semana 11: las imágenes (media) ahora se sirven desde crud/urls.py.

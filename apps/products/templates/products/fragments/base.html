@@ -39,8 +39,10 @@
         {% if request.user.is_authenticated %}
             <aside class="col-md-3 col-lg-2 sidebar p-3">
                 <p class="text-white-50 small text-uppercase fw-bold mb-2">Administrador</p>
-                <a class="{% if request.resolver_match.url_name != 'category-list' %}active{% endif %}" href="{% url 'products:home' %}">Productos</a>
+                <a class="{% if request.resolver_match.app_name == 'products' and request.resolver_match.url_name != 'category-list' %}active{% endif %}" href="{% url 'products:home' %}">Productos</a>
                 <a class="{% if request.resolver_match.url_name == 'category-list' %}active{% endif %}" href="{% url 'products:category-list' %}">Categorías</a>
+                {# Semana 11: pedidos que llegan desde la app móvil #}
+                <a class="{% if request.resolver_match.app_name == 'orders' %}active{% endif %}" href="{% url 'orders:order-list' %}">Pedidos</a>
                 <a href="{% url 'products:log-out' %}">Salir</a>
             </aside>
         {% endif %}

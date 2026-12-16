@@ -184,9 +184,9 @@ REST_FRAMEWORK = {
     # Capa de seguridad: límite de peticiones por IP (anónimos) y por usuario, y límites más
     # estrictos para iniciar sesión y registrarse (fuerza bruta) y para crear pedidos.
     'DEFAULT_THROTTLE_CLASSES': [
-        'rest_framework.throttling.AnonRateThrottle',
+        'apps.api.throttles.ClientIpAnonThrottle',
         'rest_framework.throttling.UserRateThrottle',
-        'rest_framework.throttling.ScopedRateThrottle',
+        'apps.api.throttles.ClientIpScopedThrottle',
     ],
     'DEFAULT_THROTTLE_RATES': {
         'anon': os.environ.get('API_RATE_ANON', '60/min'),

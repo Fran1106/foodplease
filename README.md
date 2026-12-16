@@ -94,7 +94,7 @@ python manage.py runserver
 python manage.py test
 ```
 
-Ejecuta 22 pruebas del menú, la API, los pedidos, el acceso al panel y la capa de seguridad sobre una base de datos
+Ejecuta 24 pruebas del menú, la API, los pedidos, el acceso al panel y la capa de seguridad sobre una base de datos
 temporal (no modifica `db.sqlite3`).
 
 ## API para la app móvil (Semana 11)
@@ -117,7 +117,7 @@ la app son de cliente y no pueden entrar al panel del local; el panel (`/product
 ### Capa de seguridad de la API
 
 - **Límites de peticiones** (DRF throttling): 5 intentos de inicio de sesión o registro por minuto
-  por IP, 10 pedidos por minuto por cliente y un límite general de 60/120 peticiones por minuto. Al
+  por IP y 5 intentos de inicio de sesión por minuto para una misma cuenta (aunque cambie la IP), 10 pedidos por minuto por cliente y un límite general de 60/120 peticiones por minuto. Al
   pasarse, la API responde `429` y la app muestra "Hiciste demasiados intentos".
 - **Tokens que vencen** (`apps/api/authentication.py`): un token vale 7 días; al vencer se borra y
   la API responde `401`, y la app vuelve al inicio de sesión.
@@ -213,6 +213,6 @@ dominio en `DJANGO_ALLOWED_HOSTS`; `heroku info` lo muestra en "Web URL".
   pierden (las de los datos de ejemplo vienen en el repositorio y no se pierden). La solución
   definitiva es guardar las imágenes en un almacenamiento externo, como Amazon S3.
 - El pago es simulado: el pedido se crea directamente en estado "Pagado".
-- Detrás del proxy de Render la IP del cliente se lee de `X-Forwarded-For`; sin `API_NUM_PROXIES`
-  un atacante puede variar ese encabezado para esquivar el límite por IP. El límite por cliente y
-  el vencimiento de los tokens no dependen de la IP.
+- Render publica la app detrás de Cloudflare: la IP del cliente se toma de `CF-Connecting-IP` /
+  `True-Client-IP` (`apps/api/throttles.py`), porque `X-Forwarded-For` cambia entre peticiones. El
+  límite por cuenta y el vencimiento de los tokens no dependen de la IP.

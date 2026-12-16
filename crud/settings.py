@@ -178,9 +178,28 @@ STORAGES = {
 # Semana 11: la API se autentica con token (la app móvil no maneja cookies de sesión).
 # Por defecto la API exige sesión; el menú y el registro lo liberan en cada vista.
 REST_FRAMEWORK = {
-    'DEFAULT_AUTHENTICATION_CLASSES': ['rest_framework.authentication.TokenAuthentication'],
+    # Capa de seguridad: tokens con vencimiento (apps/api/authentication.py)
+    'DEFAULT_AUTHENTICATION_CLASSES': ['apps.api.authentication.ExpiringTokenAuthentication'],
     'DEFAULT_PERMISSION_CLASSES': ['rest_framework.permissions.IsAuthenticated'],
+    # Capa de seguridad: límite de peticiones por IP (anónimos) y por usuario, y límites más
+    # estrictos para iniciar sesión y registrarse (fuerza bruta) y para crear pedidos.
+    'DEFAULT_THROTTLE_CLASSES': [
+        'rest_framework.throttling.AnonRateThrottle',
+        'rest_framework.throttling.UserRateThrottle',
+        'rest_framework.throttling.ScopedRateThrottle',
+    ],
+    'DEFAULT_THROTTLE_RATES': {
+        'anon': os.environ.get('API_RATE_ANON', '60/min'),
+        'user': os.environ.get('API_RATE_USER', '120/min'),
+        'auth': os.environ.get('API_RATE_AUTH', '5/min'),
+        'pedidos': os.environ.get('API_RATE_PEDIDOS', '10/min'),
+    },
+    # Cantidad de proxies delante de la app (en Render: su balanceador). Sirve para tomar la
+    # IP real del cliente desde X-Forwarded-For sin que el cliente pueda falsificarla.
+    'NUM_PROXIES': int(os.environ['API_NUM_PROXIES']) if os.environ.get('API_NUM_PROXIES') else None,
 }
+# Horas de validez de un token de la app (por defecto, 7 días)
+TOKEN_TTL_HOURS = int(os.environ.get('TOKEN_TTL_HOURS', '168'))
 
 # Orígenes que pueden llamar a la API: el servidor de desarrollo de Ionic y la app
 # empaquetada con Capacitor (Android e iOS). Se pueden agregar otros con la variable
@@ -202,5 +221,11 @@ if not DEBUG:
     SECURE_SSL_REDIRECT = os.environ.get('DJANGO_SSL_REDIRECT', 'True').lower() in ('true', '1', 'yes')
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
+    # Capa de seguridad: HSTS obliga al navegador a usar siempre HTTPS con este dominio.
+    # Se parte con 1 hora; en un dominio propio definitivo se puede subir a 1 año.
+    SECURE_HSTS_SECONDS = int(os.environ.get('DJANGO_HSTS_SECONDS', '3600'))
+    # Capa de seguridad: en producción la API responde solo JSON; se desactiva la API
+    # navegable de DRF, que expone formularios y la estructura de cada recurso.
+    REST_FRAMEWORK['DEFAULT_RENDERER_CLASSES'] = ['rest_framework.renderers.JSONRenderer']
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'

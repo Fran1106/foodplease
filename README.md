@@ -52,6 +52,12 @@ python manage.py createsuperuser
 | `DJANGO_ALLOWED_HOSTS` | Dominios permitidos, separados por coma | vacío (solo local) |
 | `DATABASE_URL` | Base de datos (Heroku la crea al agregar Postgres) | SQLite local (`db.sqlite3`) |
 | `CORS_ALLOWED_ORIGINS` | Orígenes extra que pueden llamar a la API | servidor de Ionic y Capacitor |
+| `TOKEN_TTL_HOURS` | Horas de validez del token de la app | `168` (7 días) |
+| `API_RATE_AUTH` | Intentos de inicio de sesión y registro por IP | `5/min` |
+| `API_RATE_PEDIDOS` | Pedidos que puede crear un cliente | `10/min` |
+| `API_RATE_ANON` / `API_RATE_USER` | Límite general sin sesión / por cliente | `60/min` / `120/min` |
+| `API_NUM_PROXIES` | Proxies delante de la app, para leer la IP real del cliente | sin definir |
+| `DJANGO_HSTS_SECONDS` | Duración de HSTS cuando `DJANGO_DEBUG=False` | `3600` |
 
 Ejemplo para la ventana actual de PowerShell:
 
@@ -88,7 +94,7 @@ python manage.py runserver
 python manage.py test
 ```
 
-Ejecuta 17 pruebas del menú, la API, los pedidos y el acceso al panel sobre una base de datos
+Ejecuta 22 pruebas del menú, la API, los pedidos, el acceso al panel y la capa de seguridad sobre una base de datos
 temporal (no modifica `db.sqlite3`).
 
 ## API para la app móvil (Semana 11)
@@ -99,13 +105,35 @@ temporal (no modifica `db.sqlite3`).
 | `GET /api/productos/?categoria=<id>` | No | Productos disponibles (filtro por categoría opcional) |
 | `GET /api/productos/<id>/` | No | Detalle de un producto disponible |
 | `POST /api/usuarios/` | No | Crear cuenta de cliente (`username`, `email`, `password`); devuelve el token |
-| `POST /api/auth/token/` | No | Iniciar sesión (`username`, `password`); devuelve el token |
+| `POST /api/auth/token/` | No | Iniciar sesión (`username`, `password`); devuelve un token nuevo e invalida el anterior |
+| `POST /api/auth/logout/` | Sí | Cerrar sesión: borra el token en el servidor |
 | `POST /api/pedidos/` | Sí | Crear pedido (`address`, `items: [{product, quantity}]`); el total lo calcula el servidor |
 | `GET /api/pedidos/` y `GET /api/pedidos/<id>/` | Sí | Pedidos del cliente que inició sesión |
 
 La sesión se envía en el encabezado `Authorization: Token <TOKEN>`. Las cuentas creadas desde
 la app son de cliente y no pueden entrar al panel del local; el panel (`/productos/`,
 `/categorias/` y `/pedidos/`) es solo para usuarios con `is_staff` (el superusuario lo tiene).
+
+### Capa de seguridad de la API
+
+- **Límites de peticiones** (DRF throttling): 5 intentos de inicio de sesión o registro por minuto
+  por IP, 10 pedidos por minuto por cliente y un límite general de 60/120 peticiones por minuto. Al
+  pasarse, la API responde `429` y la app muestra "Hiciste demasiados intentos".
+- **Tokens que vencen** (`apps/api/authentication.py`): un token vale 7 días; al vencer se borra y
+  la API responde `401`, y la app vuelve al inicio de sesión.
+- **Rotación y revocación**: cada inicio de sesión entrega un token nuevo, y "Cerrar sesión" lo borra
+  en el servidor.
+- **Producción** (`DJANGO_DEBUG=False`): la API responde solo JSON (sin la interfaz navegable de DRF)
+  y se activa HSTS, además de HTTPS obligatorio y cookies seguras.
+
+Los límites se cuentan en la caché en memoria del proceso (gunicorn corre con un solo proceso), así
+que se reinician cuando el servicio se reinicia.
+
+**¿Por qué no un API Gateway separado?** Con un solo backend, Django REST Framework ya cumple las
+funciones de autenticación, autorización y límite de peticiones que haría el gateway; un servicio
+más en el plan gratuito sumaba otro arranque lento y otro punto de falla. El gateway (con un
+gestor de secretos como Vault) queda como paso siguiente cuando existan servicios separados, por
+ejemplo pagos o repartidor.
 
 ## App móvil (Ionic React + Capacitor)
 
@@ -185,3 +213,6 @@ dominio en `DJANGO_ALLOWED_HOSTS`; `heroku info` lo muestra en "Web URL".
   pierden (las de los datos de ejemplo vienen en el repositorio y no se pierden). La solución
   definitiva es guardar las imágenes en un almacenamiento externo, como Amazon S3.
 - El pago es simulado: el pedido se crea directamente en estado "Pagado".
+- Detrás del proxy de Render la IP del cliente se lee de `X-Forwarded-For`; sin `API_NUM_PROXIES`
+  un atacante puede variar ese encabezado para esquivar el límite por IP. El límite por cliente y
+  el vencimiento de los tokens no dependen de la IP.

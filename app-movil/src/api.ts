@@ -80,6 +80,8 @@ async function request<T>(path: string, options: { method?: string; body?: unkno
   const body = response.status === 204 ? null : await response.json().catch(() => null)
   if (!response.ok) {
     if (response.status === 401) throw new ApiError('Tu sesión expiró, vuelve a iniciar sesión.', 401)
+    // La API limita los intentos (por ejemplo, 5 inicios de sesión por minuto)
+    if (response.status === 429) throw new ApiError('Hiciste demasiados intentos. Espera un minuto y vuelve a probar.', 429)
     throw new ApiError(errorMessage(body), response.status)
   }
   return body as T
@@ -90,6 +92,8 @@ export const api = {
   products: () => request<Product[]>('/api/productos/'),
   login: (username: string, password: string) =>
     request<{ token: string }>('/api/auth/token/', { method: 'POST', body: { username, password } }),
+  // Borra el token en el servidor para que deje de servir
+  logout: (token: string) => request<null>('/api/auth/logout/', { method: 'POST', token }),
   register: (username: string, email: string, password: string) =>
     request<Session>('/api/usuarios/', { method: 'POST', body: { username, email, password } }),
   createOrder: (token: string, address: string, items: { product: number; quantity: number }[]) =>

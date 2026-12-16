@@ -1,5 +1,4 @@
 from django.urls import include, path
-from rest_framework.authtoken.views import obtain_auth_token
 from rest_framework.routers import DefaultRouter
 
 from . import views
@@ -12,7 +11,8 @@ app_name = 'api'
 
 urlpatterns = [
     path('categorias/', views.CategoryList.as_view(), name='categorias'),
-    path('auth/token/', obtain_auth_token, name='token'),
+    path('auth/token/', views.Login.as_view(), name='token'),
+    path('auth/logout/', views.Logout.as_view(), name='logout'),
     path('usuarios/', views.Register.as_view(), name='usuarios'),
     path('', include(router.urls)),
 ]

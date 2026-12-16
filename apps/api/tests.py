@@ -160,3 +160,18 @@ class SeguridadApiTests(ApiTestBase):
         self.assertEqual(codigos, [201] * 10 + [429])
         # consultar los pedidos no se bloquea por el límite de creación
         self.assertEqual(self.client.get('/api/pedidos/').status_code, 200)
+
+    def test_login_limitado_por_usuario_aunque_cambie_la_ip(self):
+        datos = {'username': 'cliente', 'password': 'mala'}
+        codigos = [self.client.post('/api/auth/token/', datos, format='json',
+                                    HTTP_CF_CONNECTING_IP=f'203.0.113.{i}').status_code
+                   for i in range(6)]
+        self.assertEqual(codigos, [400] * 5 + [429])
+
+    def test_ip_del_cliente_se_toma_de_cloudflare(self):
+        datos = {'username': 'nadie', 'password': 'mala'}
+        codigos = [self.client.post('/api/auth/token/', dict(datos, username=f'u{i}'), format='json',
+                                    HTTP_CF_CONNECTING_IP='198.51.100.7',
+                                    HTTP_X_FORWARDED_FOR=f'198.51.100.7, 10.0.0.{i}').status_code
+                   for i in range(6)]
+        self.assertEqual(codigos, [400] * 5 + [429])

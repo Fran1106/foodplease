@@ -3,14 +3,14 @@ from rest_framework.authtoken.models import Token
 from rest_framework.authtoken.views import ObtainAuthToken
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
-from rest_framework.throttling import AnonRateThrottle, ScopedRateThrottle
 from rest_framework.views import APIView
 
 from apps.orders.models import Order
 from apps.products.models import Categories, Products
 from .serializers import (CategorySerializer, OrderCreateSerializer, OrderReadSerializer,
                           ProductSerializer, RegisterSerializer)
-from .throttles import OrderCreateThrottle
+from .throttles import (ClientIpAnonThrottle, ClientIpScopedThrottle, LoginUsernameThrottle,
+                        OrderCreateThrottle)
 
 
 # Semana 11: API de la app móvil. Cada vista corresponde a una fila de la tabla
@@ -42,11 +42,11 @@ class ProductViewSet(viewsets.ReadOnlyModelViewSet):
         return qs
 
 
-# Iniciar sesión. Capa de seguridad: máximo 5 intentos por minuto desde una misma IP
-# (scope "auth") y cada inicio de sesión entrega un token nuevo, lo que invalida el anterior.
+# Iniciar sesión. Capa de seguridad: máximo 5 intentos por minuto desde una misma IP y
+# 5 por minuto para un mismo usuario (scope "auth") y cada inicio de sesión entrega un token nuevo, lo que invalida el anterior.
 class Login(ObtainAuthToken):
     # ObtainAuthToken desactiva los límites por defecto; aquí se vuelven a activar
-    throttle_classes = [AnonRateThrottle, ScopedRateThrottle]
+    throttle_classes = [ClientIpAnonThrottle, ClientIpScopedThrottle, LoginUsernameThrottle]
     throttle_scope = 'auth'
 
     def post(self, request, *args, **kwargs):

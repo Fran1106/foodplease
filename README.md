@@ -1,4 +1,16 @@
-# FoodPlease — CRUD de productos del menú
+# FoodPlease — menú, pedidos y app móvil
+
+**Prototipo publicado (Semana 11)**
+
+| Qué | URL |
+|---|---|
+| App del cliente (Ionic, PWA) | https://foodplease-app.onrender.com |
+| Panel del local | https://foodplease-api-1nii.onrender.com/login/ |
+| Menú web público | https://foodplease-api-1nii.onrender.com/ |
+| API REST | https://foodplease-api-1nii.onrender.com/api/productos/ |
+
+> Plan gratuito de Render: si nadie usó la app en los últimos 15 minutos, la primera carga puede
+> tardar hasta un minuto mientras el backend se activa.
 
 CRUD en Django 5.2 para que el local administre los productos de su menú, con un menú
 público para el cliente que muestra solo los productos disponibles.
@@ -128,7 +140,7 @@ define los dos servicios:
 
 | Servicio | Qué es | URL |
 |---|---|---|
-| `foodplease-api` | Django: panel del local, menú web y API | `https://foodplease-api.onrender.com` |
+| `foodplease-api` | Django: panel del local, menú web y API | `https://foodplease-api-1nii.onrender.com` |
 | `foodplease-app` | App Ionic publicada como PWA | `https://foodplease-app.onrender.com` |
 
 1. En [neon.tech](https://neon.tech) crea un proyecto y copia su *connection string*.
@@ -141,7 +153,8 @@ define los dos servicios:
 3. Render ejecuta `build.sh` (dependencias, estáticos, migraciones, datos de ejemplo y
    administrador) y publica los dos servicios. Cada `git push` vuelve a desplegar.
 
-Si Render asigna otra URL (por ejemplo, con un sufijo), actualiza `CORS_ALLOWED_ORIGINS` y
+El nombre `foodplease-api.onrender.com` ya estaba ocupado por otra cuenta, por eso Render le
+asignó el sufijo `-1nii`. Si vuelves a crear los servicios y Render asigna otra URL, actualiza `CORS_ALLOWED_ORIGINS` y
 `VITE_API_URL` y vuelve a desplegar. En el plan gratuito, el backend se suspende tras 15 minutos
 sin uso: la primera carga puede tardar hasta un minuto.
 

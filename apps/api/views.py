@@ -1,12 +1,16 @@
 from rest_framework import generics, mixins, status, viewsets
 from rest_framework.authtoken.models import Token
+from rest_framework.authtoken.views import ObtainAuthToken
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
+from rest_framework.throttling import AnonRateThrottle, ScopedRateThrottle
+from rest_framework.views import APIView
 
 from apps.orders.models import Order
 from apps.products.models import Categories, Products
 from .serializers import (CategorySerializer, OrderCreateSerializer, OrderReadSerializer,
                           ProductSerializer, RegisterSerializer)
+from .throttles import OrderCreateThrottle
 
 
 # Semana 11: API de la app móvil. Cada vista corresponde a una fila de la tabla
@@ -38,10 +42,35 @@ class ProductViewSet(viewsets.ReadOnlyModelViewSet):
         return qs
 
 
+# Iniciar sesión. Capa de seguridad: máximo 5 intentos por minuto desde una misma IP
+# (scope "auth") y cada inicio de sesión entrega un token nuevo, lo que invalida el anterior.
+class Login(ObtainAuthToken):
+    # ObtainAuthToken desactiva los límites por defecto; aquí se vuelven a activar
+    throttle_classes = [AnonRateThrottle, ScopedRateThrottle]
+    throttle_scope = 'auth'
+
+    def post(self, request, *args, **kwargs):
+        serializer = self.serializer_class(data=request.data, context={'request': request})
+        serializer.is_valid(raise_exception=True)
+        user = serializer.validated_data['user']
+        Token.objects.filter(user=user).delete()
+        token = Token.objects.create(user=user)
+        return Response({'token': token.key, 'username': user.username})
+
+
+# Cerrar sesión: borra el token en el servidor, así deja de servir aunque alguien lo copie.
+class Logout(APIView):
+    def post(self, request):
+        request.auth.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
 # Crear cuenta: devuelve el token para que la app quede con la sesión iniciada.
+# Capa de seguridad: comparte el límite de 5 por minuto con el inicio de sesión.
 class Register(generics.CreateAPIView):
     permission_classes = [AllowAny]
     serializer_class = RegisterSerializer
+    throttle_scope = 'auth'
 
     def create(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)
@@ -55,6 +84,10 @@ class Register(generics.CreateAPIView):
 # Pedidos: exigen sesión (token) y cada cliente ve solo los suyos.
 class OrderViewSet(mixins.CreateModelMixin, mixins.ListModelMixin,
                    mixins.RetrieveModelMixin, viewsets.GenericViewSet):
+
+    def get_throttles(self):
+        # Límite general más el límite propio para crear pedidos (10 por minuto)
+        return super().get_throttles() + [OrderCreateThrottle()]
 
     def get_queryset(self):
         return (Order.objects.filter(customer=self.request.user)

@@ -564,10 +564,12 @@ export default function App() {
   }
 
   const logout = useCallback(async () => {
+    // Si falla (sin conexión o token ya vencido), igual se cierra la sesión en el teléfono
+    if (session) await api.logout(session.token).catch(() => null)
     setSession(null)
     await storage.remove('session')
     setScreen('home')
-  }, [])
+  }, [session])
 
   // Si el token ya no sirve, se cierra la sesión y se vuelve al login.
   const onAuthError = useCallback((e: unknown) => {

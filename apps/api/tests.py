@@ -1,5 +1,9 @@
+from datetime import timedelta
+
 from django.contrib.auth import get_user_model
+from django.core.cache import cache
 from django.test import TestCase
+from django.utils import timezone
 from rest_framework.authtoken.models import Token
 from rest_framework.test import APIClient
 
@@ -14,6 +18,7 @@ User = get_user_model()
 # sobre una base de datos temporal (no tocan db.sqlite3).
 class ApiTestBase(TestCase):
     def setUp(self):
+        cache.clear()  # los límites de peticiones se cuentan en la caché
         self.pastas = Categories.objects.create(name='Pastas', menu_order=1)
         self.postres = Categories.objects.create(name='Postres', menu_order=2)
         self.vacia = Categories.objects.create(name='Sin stock', menu_order=3)
@@ -116,3 +121,42 @@ class PedidosApiTests(ApiTestBase):
         r = self.client.get('/api/pedidos/')
         self.assertEqual(len(r.json()), 1)
         self.assertEqual(self.client.get(f'/api/pedidos/{ajeno.pk}/').status_code, 404)
+
+
+# Capa de seguridad de la API (semana 11)
+class SeguridadApiTests(ApiTestBase):
+    def test_login_limitado_a_5_intentos_por_minuto(self):
+        datos = {'username': 'nadie', 'password': 'mala'}
+        codigos = [self.client.post('/api/auth/token/', datos, format='json').status_code
+                   for _ in range(6)]
+        self.assertEqual(codigos, [400] * 5 + [429])
+
+    def test_login_entrega_token_nuevo_e_invalida_el_anterior(self):
+        User.objects.create_user(username='cliente', password='ClaveSegura.2026')
+        datos = {'username': 'cliente', 'password': 'ClaveSegura.2026'}
+        t1 = self.client.post('/api/auth/token/', datos, format='json').json()['token']
+        t2 = self.client.post('/api/auth/token/', datos, format='json').json()['token']
+        self.assertNotEqual(t1, t2)
+        self.client.credentials(HTTP_AUTHORIZATION='Token ' + t1)
+        self.assertEqual(self.client.get('/api/pedidos/').status_code, 401)
+
+    def test_logout_revoca_el_token(self):
+        self.login_as('cliente')
+        self.assertEqual(self.client.post('/api/auth/logout/').status_code, 204)
+        self.assertEqual(self.client.get('/api/pedidos/').status_code, 401)
+
+    def test_token_vencido_se_rechaza(self):
+        self.login_as('cliente')
+        Token.objects.update(created=timezone.now() - timedelta(days=8))
+        r = self.client.get('/api/pedidos/')
+        self.assertEqual(r.status_code, 401)
+        self.assertFalse(Token.objects.exists())
+
+    def test_crear_pedidos_limitado_a_10_por_minuto(self):
+        self.login_as('cliente')
+        pedido = {'address': 'Calle Ficticia 123', 'items': [{'product': self.flan.id, 'quantity': 1}]}
+        codigos = [self.client.post('/api/pedidos/', pedido, format='json').status_code
+                   for _ in range(11)]
+        self.assertEqual(codigos, [201] * 10 + [429])
+        # consultar los pedidos no se bloquea por el límite de creación
+        self.assertEqual(self.client.get('/api/pedidos/').status_code, 200)
